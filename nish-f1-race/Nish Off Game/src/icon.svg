@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0d0d10"/>
+  <path d="M96 300h320l-34 66H130zm48-34 36-80h152l36 80z" fill="#d5252d"/>
+  <path d="M211 186h90l37 80H174z" fill="#e7edf5"/>
+  <path d="M66 292h380v22H66zm70 98h48v35h-48zm194 0h48v35h-48z" fill="#ffcc33"/>
+  <text x="256" y="472" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="38" font-weight="900">NISH F1</text>
+</svg>

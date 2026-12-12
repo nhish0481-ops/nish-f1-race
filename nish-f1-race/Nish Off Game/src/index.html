@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Nish F1 Race</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nish F1 Race">
+</head>
+<body>
+<div id="splash"><span>NISH F1 RACE</span></div>
+<div id="rotate"><div><b>📱</b>Turn your phone sideways<br>to play in landscape</div></div>
+<div id="prizeBanner"></div>
+<button id="replayBtn">🎬 Watch aerial replay</button><button id="replayClose">✖ Close replay</button>
+<h1>🏎️ Nish F1 Race</h1>
+<p class="sub">10-car grand prix — 3 laps, overtake your way to P1.</p>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="speedFx"></div>
+  <div id="hud">
+    <span id="scoreLabel">Lap dist: 0</span>
+    <span id="speedo">
+      <svg viewBox="0 0 120 70" width="66" height="39">
+        <path d="M10,65 A50,50 0 0,1 110,65" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="9"/>
+        <path id="speedoFill" d="M10,65 A50,50 0 0,1 110,65" fill="none" stroke="#ffcc33" stroke-width="9" stroke-dasharray="157" stroke-dashoffset="157"/>
+        <line id="needle" x1="60" y1="65" x2="60" y2="22" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="60" cy="65" r="4.5" fill="#fff"/>
+      </svg>
+      <div id="speedVal">0<span>km/h</span></div>
+      <div id="gearVal">GEAR N</div>
+      <div id="rpmBar"><i id="rpmFill"></i></div>
+      <div id="wingStat">WINGS READY</div>
+      <div id="dmgStat">CAR 100%</div>
+      <div id="dmgBar"><i id="dmgFill"></i></div>
+    </span>
+    <span id="bestLabel">Best: 0</span>
+  </div>
+  <button id="gearBtn">⚙️</button>
+  <button id="raceExitBtn" type="button" aria-label="Exit to menu" title="Exit to menu">EXIT</button>
+  <button id="fsBtn" title="Full screen">⛶</button>
+  <button id="camBtn" title="Camera view">🎥</button>
+  <button id="soundQuickBtn" type="button" title="Turn sound off" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6a9 9 0 0 1 0 12"/></svg></button>
+  <div id="camToast"></div>
+  <div id="flagBanner"></div>
+  <div id="countdown"></div>
+  <canvas id="miniMap" width="264" height="124"></canvas>
+  <button id="brakeBtn" aria-label="Brake: touch top for full, middle for half, bottom for low">BRAKE<span class="pedalLevels"><span>FULL</span><span>HALF</span><span>LOW</span></span></button>
+  <button id="gasBtn" aria-label="Throttle: touch top for full, middle for half, bottom for low">ACC<span class="pedalLevels"><span>FULL</span><span>HALF</span><span>LOW</span></span></button>
+  <div id="posBadge">POS –</div>
+  <div id="brandLogo"><i></i>NISH <span>F1 TV</span></div>
+  <div id="tiltDbg"></div>
+  <button id="wingBtn" class="ready">⚡<br>WINGS<small>READY</small></button>
+
+  <div id="controlLayer">
+    <div id="wheelZone" class="ctrl-ui">
+      <div id="wheelOuter"><div id="wheelInner">
+        <svg viewBox="0 0 132 100">
+          <path d="M22 12 H110 Q122 12 125 26 L129 58 Q132 86 108 88 L92 88 Q86 88 84 80 L80 70 H52 L48 80 Q46 88 40 88 L24 88 Q0 86 3 58 L7 26 Q10 12 22 12Z" fill="#17171b" stroke="#7a7a84" stroke-width="2.5"/>
+          <path d="M10 38 Q7 62 16 82" stroke="#c62828" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M122 38 Q125 62 116 82" stroke="#c62828" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="64" y="12" width="4" height="9" rx="1" fill="#ffcc33"/>
+          <rect x="38" y="22" width="56" height="34" rx="5" fill="#04110a" stroke="#3a3a44" stroke-width="2"/>
+          <text id="wsKmh" x="66" y="33" text-anchor="middle" font-size="7" fill="#9be8ad" font-family="monospace">0 km/h</text>
+          <text id="wsGear" x="66" y="52" text-anchor="middle" font-size="22" font-weight="800" fill="#5dff7a" font-family="monospace">N</text>
+          <g id="wsLeds">
+            <circle cx="37" cy="64" r="2.2" fill="#25262b"/><circle cx="42.5" cy="64" r="2.2" fill="#25262b"/><circle cx="48" cy="64" r="2.2" fill="#25262b"/><circle cx="53.5" cy="64" r="2.2" fill="#25262b"/>
+            <circle cx="59" cy="64" r="2.2" fill="#25262b"/><circle cx="64.5" cy="64" r="2.2" fill="#25262b"/><circle cx="70" cy="64" r="2.2" fill="#25262b"/><circle cx="75.5" cy="64" r="2.2" fill="#25262b"/>
+            <circle cx="81" cy="64" r="2.2" fill="#25262b"/><circle cx="86.5" cy="64" r="2.2" fill="#25262b"/><circle cx="92" cy="64" r="2.2" fill="#25262b"/><circle cx="97.5" cy="64" r="2.2" fill="#25262b"/>
+          </g>
+          <circle cx="21" cy="36" r="5.5" fill="#d32f2f"/><circle cx="21" cy="54" r="4.5" fill="#fbc02d"/>
+          <circle cx="111" cy="36" r="5.5" fill="#1976d2"/><circle cx="111" cy="54" r="4.5" fill="#388e3c"/>
+          <circle cx="30" cy="46" r="3" fill="#9e9e9e"/><circle cx="102" cy="46" r="3" fill="#9e9e9e"/>
+        </svg>
+      </div></div>
+    </div>
+    <div id="btnZone" class="ctrl-ui" style="display:none;">
+      <button class="dirBtn" id="leftBtn">◀</button>
+      <button class="dirBtn" id="rightBtn">▶</button>
+    </div>
+  </div>
+
+  <div id="overlay" style="display:none">
+    <h2>Nish F1 Race</h2>
+    <p>Start from the grid. 3 laps vs 9 rivals. Pick your controls in ⚙️</p>
+    <button class="primary" id="startBtn">Start</button>
+  </div>
+
+  <div id="menu">
+    <h1 class="mTitle"><span>NISH</span><b>F1 RACE</b></h1>
+    <div id="coinChip">🪙 0</div>
+    <div id="userChip" class="empty"><span id="userName">👤 Set name</span><input id="userIn" maxlength="10" placeholder="Your name" style="display:none"></div>
+    <p class="mSub">Choose a mode</p>
+    <button class="big" id="btnSingle">🏁 Play Single<small>3 laps vs 9 AI rivals</small></button>
+    <button class="big alt" id="btnCars">🚗 Car Selection<small>Choose your car</small></button>
+    <button class="big alt" id="btnRoom">👥 Room Match<small>Race your friends in a private room</small></button>
+    <button class="big alt" id="btnMissions">🎮 Other Modes<small>Missions · Story · World Cup · Online</small></button>
+    <button id="btnGarage">🔧 Garage</button>
+    <button class="big alt" id="btnTrack" style="background:#2b2f3a;color:#fff;font-size:.85rem;padding:9px;">🗺️ Track: Classic</button>
+  </div>
+
+  <div id="missions">
+    <div class="mWrap">
+      <button class="mBack" id="btnMissionsBack">← Back</button>
+      <h2>🎮 Other Modes</h2>
+      <div class="mTabs"><button class="mTab on" id="tabMissions">🎯 Missions</button><button class="mTab" id="tabSession" style="display:none" aria-hidden="true" tabindex="-1">🗓️ Session</button></div>
+      <p class="mSub2" id="mTotal"></p>
+      <div id="mList"></div>
+    </div>
+  </div>
+  <div id="garage">
+    <div class="mWrap">
+      <button class="mBack" id="btnGarageBack">← Back</button>
+      <h2>🔧 Garage</h2>
+      <p class="mSub2"><b id="gCoins" style="color:#ffcc33"></b> · win missions to earn coins</p>
+      <p class="mSub2" style="margin-top:-6px">Upgrades work in Play Single and Missions only (Room Match is equal for everyone).</p>
+      <div id="gList"></div>
+    </div>
+  </div>
+  <div id="setupEl">
+    <div class="mWrap">
+      <button class="mBack" id="btnSetupBack">← Back</button>
+      <h2>🛠️ Car Setup</h2>
+      
+      <div id="sList"></div>
+    </div>
+  </div>
+  <div id="carSel">
+    <button class="csRound" id="csBack">←</button><div id="csTitle">CAR SELECTION</div>
+    <div class="csTools"><button class="csRound dark" id="csEdit">✏️</button><button class="csRound dark" id="csZoom">🔍</button></div>
+    <div id="csBanner"><div id="csName"></div><span id="csLogo" class="tl"></span></div>
+    <button class="csRound csArrow" id="csPrev" style="left:12px">◀</button><button class="csRound csArrow" id="csNext" style="right:12px">▶</button>
+    <button id="csGo">CONTINUE</button>
+  </div>
+  <div id="missionHud"></div>
+
+  <div id="lobby">
+    <div class="lbCard">
+      <h2>👥 Room Match</h2>
+      <div id="lbJoin">
+        <input id="nickIn" maxlength="10" placeholder="Your name">
+        <div class="or">⚡ Quick room: 4-digit code, any phone</div>
+        <button class="primary" id="btnQuickHost">Create room</button>
+        <div class="row2"><input id="quickIn" inputmode="numeric" maxlength="4" placeholder="1234"><button class="primary" id="btnQuickJoin">Join</button></div>
+        <details class="more">
+          <summary>More options</summary>
+          <div id="lbClaude">
+            <div class="or">Claude room (people invited to this game)</div>
+            <button class="primary" id="btnCreate">Create room</button>
+            <div class="or">or join with a 4-letter code</div>
+            <div class="row2"><input id="codeIn" maxlength="4" placeholder="CODE"><button class="primary" id="btnJoin">Join</button></div>
+          </div>
+          <div class="or">Copy-paste code match (no server)</div>
+          <button class="primary" id="btnCodeHost">🔗 Host a code match</button>
+          <button class="primary" id="btnCodeJoin">🔗 Join with a code</button>
+        </details>
+      </div>
+      <div id="lbRoom" style="display:none">
+        <div class="roomCode">Room code <b id="roomCodeTxt"></b></div>
+        <div id="lbPlayers"></div>
+        <button class="primary" id="btnHostStart">Start race</button>
+        <p id="lbHint"></p>
+      </div>
+      <div id="codeHostBox" style="display:none">
+        <button class="primary" id="btnInvite">➕ Invite a friend (make code)</button>
+        <div id="inviteArea" style="display:none">
+          <div class="tiny">1) Send this code to your friend:</div>
+          <textarea id="inviteOut" readonly></textarea>
+          <div class="row2"><button class="primary" id="btnCopyInvite">Copy</button><button class="primary" id="btnShareInvite">Share</button></div>
+          <div class="tiny">2) Paste the reply code they send back:</div>
+          <textarea id="replyIn" placeholder="Friend's reply code"></textarea>
+          <button class="primary" id="btnAccept">Connect friend</button>
+        </div>
+      </div>
+      <div id="codeJoinBox" style="display:none">
+        <div class="tiny">Paste the host's invite code:</div>
+        <textarea id="offerIn" placeholder="Host's invite code"></textarea>
+        <button class="primary" id="btnMakeReply">Create my reply code</button>
+        <div id="replyArea" style="display:none">
+          <div class="tiny">Send this reply code back to the host:</div>
+          <textarea id="replyOut" readonly></textarea>
+          <div class="row2"><button class="primary" id="btnCopyReply">Copy</button><button class="primary" id="btnShareReply">Share</button></div>
+          <div class="tiny">Waiting for the host to connect you…</div>
+        </div>
+      </div>
+      <p id="lbMsg"></p>
+      <button class="ghost" id="btnLobbyBack">← Back</button>
+    </div>
+  </div>
+
+  <div id="settingsModal">
+    <div id="settingsCard">
+      <h2 class="settingsTitle">Settings</h2>
+      <p id="pauseNote" style="display:none;color:#ffcc33;font-weight:700;font-size:.8rem;margin:0 0 8px">⏸ Game paused</p>
+      <div class="settingsNav">
+        <div class="settingsTabs" role="tablist" aria-label="Settings pages">
+          <button class="settingsTab active" type="button" role="tab" aria-selected="true" data-settings-page="controls">Controls</button>
+          <button class="settingsTab" type="button" role="tab" aria-selected="false" data-settings-page="graphics">Graphics</button>
+          <button class="settingsTab" type="button" role="tab" aria-selected="false" data-settings-page="weather">Time &amp; Weather</button>
+        </div>
+        <button id="soundBtn" class="soundSide" type="button" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6a9 9 0 0 1 0 12"/></svg><span>Sound</span><small>ON</small></button>
+      </div>
+      <section class="settingsPage active" role="tabpanel" data-settings-page="controls">
+        <h3>Steering</h3>
+        <label class="opt" data-mode="wheel"><input type="radio" name="ctrlmode" value="wheel"> Steering wheel</label>
+        <label class="opt" data-mode="buttons"><input type="radio" name="ctrlmode" value="buttons"> Left / Right buttons</label>
+        <label class="opt" data-mode="tilt"><input type="radio" name="ctrlmode" value="tilt"> 📱 Shake (flick the phone left / right)</label>
+        <label class="opt" data-mode="keyboard"><input type="radio" name="ctrlmode" value="keyboard"> Keyboard (arrow / A-D)</label>
+        <h3>Driving &amp; sensors</h3>
+        <button class="gopt sensorButton" id="sensorBtn" type="button">Test flick sensor</button>
+        <div id="sensorOut" style="font-size:.74rem;margin:6px 0 10px;line-height:1.35;opacity:.9"></div>
+        <button id="driftBtn">🌀 Drift mode: OFF</button>
+      </section>
+      <section class="settingsPage" role="tabpanel" data-settings-page="graphics" hidden>
+        <h3>Graphics quality</h3>
+        <div class="gfxRow"><button class="gopt" data-q="low">Low</button><button class="gopt" data-q="medium">Mid</button><button class="gopt" data-q="high">High</button></div>
+        <h3>Camera view</h3>
+        <div class="gfxRow cameraRow"><button class="gopt" data-cam="chase">Chase</button><button class="gopt" data-cam="long">Long</button><button class="gopt" data-cam="cockpit">Driver</button><button class="gopt" data-cam="nose">Front</button></div>
+      </section>
+      <section class="settingsPage" role="tabpanel" data-settings-page="weather" hidden>
+        <h3>Race time &amp; weather</h3>
+        <p class="settingsHint">Choose the conditions for your next race.</p>
+        <div class="weatherGrid"><button class="gopt" data-wx="auto">Auto</button><button class="gopt" data-wx="day">Day</button><button class="gopt" data-wx="evening">Evening</button><button class="gopt" data-wx="night">Night</button><button class="gopt" data-wx="rain">Rain</button></div>
+      </section>
+      <button id="exitBtn">🚪 Exit to menu</button>
+      <button id="closeSettings">Done</button>
+    </div>
+  </div>
+</div>
+<p class="hint" id="hintText">ACC/BRAKE: top = full, middle = half, bottom = low. Tap ⚙️ to change how you steer.</p>
+
+<script src="game.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('../service-worker.js', {scope:'../'}).catch(() => {}));</script>
+</body>
+</html>

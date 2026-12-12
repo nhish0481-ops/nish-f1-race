@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Nish F1 Race",
+  "short_name": "Nish F1",
+  "description": "A 3D browser racing game.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d0d10",
+  "theme_color": "#0d0d10",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
